@@ -1,3 +1,4 @@
+import asyncio
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -51,10 +52,11 @@ async def reply(update: Update, context):
 
 
 def main():
+    asyncio.set_event_loop(asyncio.new_event_loop())
     threading.Thread(target=start_health_server, daemon=True).start()
     app = Application.builder().token(TELEGRAM_TOKEN).build()
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
-    app.run_polling()
+    app.run_polling(drop_pending_updates=True)
 
 
 if __name__ == "__main__":
